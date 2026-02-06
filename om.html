@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RentFlow | Find Your Next Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Three.js Library for 3D Elements -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Animation Base Classes */
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+
+        .reveal-on-scroll.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+
+        .reveal-left.is-visible, .reveal-right.is-visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Staggered delays for children */
+        .delay-100 { transition-delay: 100ms; }
+        .delay-200 { transition-delay: 200ms; }
+        .delay-300 { transition-delay: 300ms; }
+        .delay-400 { transition-delay: 400ms; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Moving Background Animations */
+        @keyframes kenBurns {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.15); }
+        }
+
+        @keyframes drift {
+            0% { background-position: 0 0; }
+            100% { background-position: 40px 40px; }
+        }
+
+        .animate-hero-bg {
+            animation: kenBurns 20s ease-in-out infinite alternate;
+        }
+
+        .animate-pattern {
+            animation: drift 10s linear infinite;
+        }
+
+        /* Tilt Card Defaults */
+        .tilt-card {
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            will-change: transform; /* Optimize performance */
+        }
+
+        /* Pop Up Animation for Cards */
+        .pop-up-card {
+            opacity: 0;
+            transform: scale(0.5) translateY(50px);
+            transition: all 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Bouncy effect */
+        }
+
+        .pop-up-card.is-visible {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        /* 3D Section Info Transition */
+        .building-info {
+            transition: all 0.8s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center space-x-2">
+                    <div class="bg-blue-600 p-2 rounded-lg">
+                        <i data-lucide="home" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <span class="text-2xl font-bold text-slate-900 tracking-tight" id="nav-logo-text">RentFlow</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#properties" class="text-slate-600 hover:text-blue-600 font-medium transition-colors">Properties</a>
+                    <a href="#future-living" class="text-slate-600 hover:text-blue-600 font-medium transition-colors">Future Living</a>
+                    <a href="#how-it-works" class="text-slate-600 hover:text-blue-600 font-medium transition-colors">How it Works</a>
+                    <a href="#testimonials" class="text-slate-600 hover:text-blue-600 font-medium transition-colors">Reviews</a>
+                </div>
+                <div class="hidden md:flex items-center space-x-4">
+                    <a href="#" class="text-slate-600 hover:text-blue-600 font-medium">Log in</a>
+                    <a href="#" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-full font-medium transition-all transform hover:scale-105">Get Started</a>
+                </div>
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button class="text-slate-600 hover:text-slate-900 focus:outline-none">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative h-screen flex items-center justify-center overflow-hidden">
+        <!-- Moving Background Image -->
+        <div class="absolute inset-0 w-full h-full z-0">
+            <div class="absolute inset-0 bg-cover bg-center animate-hero-bg" style="background-image: url('https://images.unsplash.com/photo-1558036117-15d82a90b9b1?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');"></div>
+            <div class="absolute inset-0 bg-gradient-to-b from-black/30 to-black/60"></div>
+        </div>
+
+        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
+            <h1 class="text-5xl md:text-7xl font-bold text-white mb-6 tracking-tight leading-tight reveal-on-scroll">
+                Find a home that <br/>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-200 to-white">fits your life.</span>
+            </h1>
+            <p class="text-xl text-slate-200 mb-10 max-w-2xl mx-auto reveal-on-scroll delay-100">
+                Seamless rentals, verified listings, and a moving process that actually feels like moving forward.
+            </p>
+            
+            <div class="bg-white p-2 rounded-full shadow-2xl max-w-2xl mx-auto flex flex-col md:flex-row items-center reveal-on-scroll delay-200">
+                <div class="flex-1 w-full md:w-auto px-6 py-3 border-b md:border-b-0 md:border-r border-slate-100">
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Location</label>
+                    <input type="text" placeholder="New York, NY" class="w-full outline-none text-slate-800 placeholder-slate-400 font-medium">
+                </div>
+                <div class="flex-1 w-full md:w-auto px-6 py-3 border-b md:border-b-0 md:border-r border-slate-100">
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Type</label>
+                    <select class="w-full outline-none text-slate-800 font-medium bg-transparent">
+                        <option>Apartment</option>
+                        <option>House</option>
+                        <option>Condo</option>
+                    </select>
+                </div>
+                <div class="flex-1 w-full md:w-auto px-6 py-3">
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Price Range</label>
+                    <select class="w-full outline-none text-slate-800 font-medium bg-transparent">
+                        <option>$1k - $2k</option>
+                        <option>$2k - $3k</option>
+                        <option>$3k+</option>
+                    </select>
+                </div>
+                <button class="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-full transition-colors flex items-center justify-center">
+                    <i data-lucide="search" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Scroll Down Indicator -->
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce text-white opacity-70">
+            <i data-lucide="chevron-down" class="w-8 h-8"></i>
+        </div>
+    </header>
+
+    <!-- Stats Section -->
+    <section class="py-12 bg-white border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div class="reveal-on-scroll">
+                    <p class="text-4xl font-bold text-blue-600 mb-2">12k+</p>
+                    <p class="text-slate-500 font-medium">Properties Listed</p>
+                </div>
+                <div class="reveal-on-scroll delay-100">
+                    <p class="text-4xl font-bold text-blue-600 mb-2">8.5k+</p>
+                    <p class="text-slate-500 font-medium">Happy Tenants</p>
+                </div>
+                <div class="reveal-on-scroll delay-200">
+                    <p class="text-4xl font-bold text-blue-600 mb-2">150+</p>
+                    <p class="text-slate-500 font-medium">Cities Covered</p>
+                </div>
+                <div class="reveal-on-scroll delay-300">
+                    <p class="text-4xl font-bold text-blue-600 mb-2">4.9</p>
+                    <p class="text-slate-500 font-medium">App Rating</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Properties Section -->
+    <section id="properties" class="py-24 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal-on-scroll">
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Trending Properties</h2>
+                <p class="text-slate-500 max-w-2xl mx-auto text-lg">Explore our hand-picked selection of properties that are hot on the market right now.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Property Card 1 -->
+                <div class="tilt-card group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300 pop-up-card">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Modern House" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-bold text-blue-600">
+                            $2,400/mo
+                        </div>
+                        <div class="absolute bottom-4 left-4 bg-green-500 text-white px-3 py-1 rounded-full text-xs font-bold">
+                            Verified
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-bold text-slate-900">The Highland Loft</h3>
+                            <button class="text-slate-400 hover:text-red-500 transition-colors">
+                                <i data-lucide="heart" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                        <p class="text-slate-500 mb-4 flex items-center">
+                            <i data-lucide="map-pin" class="w-4 h-4 mr-1"></i> Brooklyn, NY
+                        </p>
+                        <div class="flex items-center space-x-4 text-sm text-slate-600 border-t border-slate-100 pt-4">
+                            <span class="flex items-center"><i data-lucide="bed" class="w-4 h-4 mr-1"></i> 2 Beds</span>
+                            <span class="flex items-center"><i data-lucide="bath" class="w-4 h-4 mr-1"></i> 2 Baths</span>
+                            <span class="flex items-center"><i data-lucide="maximize" class="w-4 h-4 mr-1"></i> 1,200 sqft</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Property Card 2 -->
+                <div class="tilt-card group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300 pop-up-card delay-100">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Luxury Villa" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-bold text-blue-600">
+                            $3,800/mo
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-bold text-slate-900">Sunnyvale Estate</h3>
+                            <button class="text-slate-400 hover:text-red-500 transition-colors">
+                                <i data-lucide="heart" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                        <p class="text-slate-500 mb-4 flex items-center">
+                            <i data-lucide="map-pin" class="w-4 h-4 mr-1"></i> Austin, TX
+                        </p>
+                        <div class="flex items-center space-x-4 text-sm text-slate-600 border-t border-slate-100 pt-4">
+                            <span class="flex items-center"><i data-lucide="bed" class="w-4 h-4 mr-1"></i> 4 Beds</span>
+                            <span class="flex items-center"><i data-lucide="bath" class="w-4 h-4 mr-1"></i> 3 Baths</span>
+                            <span class="flex items-center"><i data-lucide="maximize" class="w-4 h-4 mr-1"></i> 2,800 sqft</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Property Card 3 -->
+                <div class="tilt-card group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300 pop-up-card delay-200">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Modern Apartment" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-bold text-blue-600">
+                            $1,900/mo
+                        </div>
+                        <div class="absolute bottom-4 left-4 bg-green-500 text-white px-3 py-1 rounded-full text-xs font-bold">
+                            New
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-bold text-slate-900">Urban Oasis</h3>
+                            <button class="text-slate-400 hover:text-red-500 transition-colors">
+                                <i data-lucide="heart" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                        <p class="text-slate-500 mb-4 flex items-center">
+                            <i data-lucide="map-pin" class="w-4 h-4 mr-1"></i> Seattle, WA
+                        </p>
+                        <div class="flex items-center space-x-4 text-sm text-slate-600 border-t border-slate-100 pt-4">
+                            <span class="flex items-center"><i data-lucide="bed" class="w-4 h-4 mr-1"></i> 1 Bed</span>
+                            <span class="flex items-center"><i data-lucide="bath" class="w-4 h-4 mr-1"></i> 1 Bath</span>
+                            <span class="flex items-center"><i data-lucide="maximize" class="w-4 h-4 mr-1"></i> 850 sqft</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12 reveal-on-scroll">
+                <button class="inline-flex items-center text-blue-600 font-bold hover:text-blue-700 transition-colors">
+                    View All Listings <i data-lucide="arrow-right" class="w-4 h-4 ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEW 3D Building Section -->
+    <section id="future-living" class="relative h-[300vh] bg-slate-900 text-white">
+        <!-- Sticky Container for 3D Scene -->
+        <div class="sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden">
+            <div id="three-container" class="absolute inset-0 w-full h-full z-0"></div>
+            
+            <!-- Overlay Content -->
+            <div class="relative z-10 text-center pointer-events-none max-w-4xl px-4">
+                <div class="building-info opacity-0 transform translate-y-10" id="info-1">
+                    <span class="text-orange-400 font-bold tracking-widest uppercase mb-2 block">Timeless & Durable</span>
+                    <h3 class="text-5xl md:text-7xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-orange-200 to-white">Brick Estate</h3>
+                    <p class="text-xl md:text-2xl text-slate-300 max-w-2xl mx-auto">Built to last generations with classic red brick architecture and superior thermal insulation.</p>
+                </div>
+                
+                <div class="building-info opacity-0 transform translate-y-10 absolute top-0 left-0 w-full flex flex-col items-center justify-center h-full" id="info-2">
+                    <span class="text-gray-400 font-bold tracking-widest uppercase mb-2 block">Solid Foundation</span>
+                    <h3 class="text-5xl md:text-7xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-gray-200 to-white">Structural Integrity</h3>
+                    <p class="text-xl md:text-2xl text-slate-300 max-w-2xl mx-auto">Reinforced concrete foundation ensures stability and peace of mind in any weather.</p>
+                </div>
+            </div>
+            
+            <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 text-slate-500 text-sm">
+                Scroll to explore structure
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section (Alternating Layout) -->
+    <section id="how-it-works" class="py-24 bg-white overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Feature 1 -->
+            <div class="flex flex-col md:flex-row items-center mb-24">
+                <div class="w-full md:w-1/2 mb-10 md:mb-0 pr-0 md:pr-12 reveal-left">
+                    <div class="bg-blue-50 p-4 rounded-3xl">
+                        <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Virtual Tour" class="rounded-2xl shadow-lg w-full">
+                    </div>
+                </div>
+                <div class="w-full md:w-1/2 reveal-right">
+                    <div class="bg-blue-100 text-blue-600 p-3 rounded-lg inline-block mb-4">
+                        <i data-lucide="glasses" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-3xl font-bold text-slate-900 mb-4">Virtual Tours from Anywhere</h3>
+                    <p class="text-slate-500 text-lg leading-relaxed mb-6">
+                        Don't have time to travel? Walk through your potential new home using our immersive 3D tours. Inspect every corner without leaving your couch.
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-center text-slate-700">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-500 mr-3"></i> 360° Panoramic Views
+                        </li>
+                        <li class="flex items-center text-slate-700">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-500 mr-3"></i> Real-time Video Chat with Agents
+                        </li>
+                        <li class="flex items-center text-slate-700">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-500 mr-3"></i> Accurate Floor Plans
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="flex flex-col md:flex-row-reverse items-center">
+                <div class="w-full md:w-1/2 mb-10 md:mb-0 pl-0 md:pl-12 reveal-right">
+                    <div class="bg-indigo-50 p-4 rounded-3xl">
+                        <img src="https://images.unsplash.com/photo-1554469384-e58fac16e23a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Paperwork" class="rounded-2xl shadow-lg w-full">
+                    </div>
+                </div>
+                <div class="w-full md:w-1/2 reveal-left">
+                    <div class="bg-indigo-100 text-indigo-600 p-3 rounded-lg inline-block mb-4">
+                        <i data-lucide="file-check" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-3xl font-bold text-slate-900 mb-4">Paperless & Painless</h3>
+                    <p class="text-slate-500 text-lg leading-relaxed mb-6">
+                        Say goodbye to mountains of paperwork. Sign leases, upload documents, and pay your deposit securely online in minutes.
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-center text-slate-700">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-500 mr-3"></i> Digital Lease Signing
+                        </li>
+                        <li class="flex items-center text-slate-700">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-500 mr-3"></i> Secure Payment Gateway
+                        </li>
+                        <li class="flex items-center text-slate-700">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-500 mr-3"></i> Auto-Draft Rent Payments
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 text-slate-400 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-12">
+            <div>
+                <div class="flex items-center space-x-2 mb-4">
+                    <i data-lucide="home" class="w-6 h-6 text-blue-500"></i>
+                    <span class="text-xl font-bold text-white">RentFlow</span>
+                </div>
+                <p class="mb-4 text-sm">Simplifying the rental experience for everyone. Built with trust and technology.</p>
+                <div class="flex space-x-4">
+                    <a href="#" class="hover:text-white transition-colors"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                    <a href="#" class="hover:text-white transition-colors"><i data-lucide="facebook" class="w-5 h-5"></i></a>
+                    <a href="#" class="hover:text-white transition-colors"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+                </div>
+            </div>
+            
+            <div>
+                <h4 class="text-white font-bold mb-4">Company</h4>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="#" class="hover:text-blue-500 transition-colors">About Us</a></li>
+                    <li><a href="#" class="hover:text-blue-500 transition-colors">Careers</a></li>
+                    <li><a href="#" class="hover:text-blue-500 transition-colors">Blog</a></li>
+                    <li><a href="#" class="hover:text-blue-500 transition-colors">Contact</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 class="text-white font-bold mb-4">Resources</h4>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="#" class="hover:text-blue-500 transition-colors">Rental Guides</a></li>
+                    <li><a href="#" class="hover:text-blue-500 transition-colors">FAQ</a></li>
+                    <li><a href="#" class="hover:text-blue-500 transition-colors">Help Center</a></li>
+                    <li><a href="#" class="hover:text-blue-500 transition-colors">Terms of Service</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 class="text-white font-bold mb-4">Newsletter</h4>
+                <p class="text-sm mb-4">Subscribe for the latest listings and rental tips.</p>
+                <div class="flex">
+                    <input type="email" placeholder="Email address" class="bg-slate-800 text-white px-4 py-2 rounded-l-lg focus:outline-none focus:ring-1 focus:ring-blue-500 w-full">
+                    <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-r-lg transition-colors">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-8 border-t border-slate-800 text-center text-sm">
+            &copy; 2024 RentFlow. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Navbar Transition on Scroll
+        const navbar = document.getElementById('navbar');
+        const navLogoText = document.getElementById('nav-logo-text');
+        
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-white/90', 'backdrop-blur-md', 'shadow-md');
+            } else {
+                navbar.classList.remove('bg-white/90', 'backdrop-blur-md', 'shadow-md');
+            }
+        });
+
+        // Intersection Observer for Scroll Animations
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1 // Trigger when 10% of the element is visible
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target); // Only animate once
+                }
+            });
+        }, observerOptions);
+
+        // Target all elements with animation classes
+        const animatedElements = document.querySelectorAll('.reveal-on-scroll, .reveal-left, .reveal-right, .pop-up-card');
+        
+        animatedElements.forEach(el => {
+            observer.observe(el);
+        });
+
+        // 3D Tilt Effect for Property Cards
+        const tiltCards = document.querySelectorAll('.tilt-card');
+        
+        tiltCards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                // Calculate position relative to center
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                // Calculate rotation (max 10 degrees)
+                // -10 to invert the Y axis rotation so it leans towards the mouse
+                const rotateX = ((y - centerY) / centerY) * -10; 
+                const rotateY = ((x - centerX) / centerX) * 10;
+
+                // Apply transform
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+                
+                // Fast transition for responsiveness
+                card.style.transition = 'transform 0.1s ease'; 
+            });
+
+            card.addEventListener('mouseleave', () => {
+                // Reset transform
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
+                
+                // Smooth slow reset
+                card.style.transition = 'transform 0.5s ease'; 
+            });
+        });
+
+        // --- THREE.JS BRICK HOUSE & DIRT GROUND IMPLEMENTATION ---
+        const initThreeJS = () => {
+            const container = document.getElementById('three-container');
+            if (!container) return;
+
+            // Scene & Camera
+            const scene = new THREE.Scene();
+            // Optional Fog for depth
+            scene.fog = new THREE.FogExp2(0x0f172a, 0.05);
+            
+            const camera = new THREE.PerspectiveCamera(60, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(0, 2, 9);
+            camera.lookAt(0, 0, 0);
+
+            // Renderer
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.shadowMap.enabled = true; // Enable shadows
+            container.appendChild(renderer.domElement);
+
+            // Lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5); // Warmer ambient light
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffeb3b, 0.9); // Sunlight
+            directionalLight.position.set(5, 10, 5);
+            directionalLight.castShadow = true;
+            // Configure shadow properties
+            directionalLight.shadow.mapSize.width = 1024;
+            directionalLight.shadow.mapSize.height = 1024;
+            scene.add(directionalLight);
+            
+            // --- MAIN GROUP ---
+            const mainGroup = new THREE.Group();
+
+            // --- MATERIALS ---
+            const brickMat = new THREE.MeshStandardMaterial({ 
+                color: 0xbc4a3c, // Brick Red
+                roughness: 0.8,
+                flatShading: false
+            });
+            
+            const roofMat = new THREE.MeshStandardMaterial({ 
+                color: 0x34495e, // Dark Slate
+                roughness: 0.6
+            });
+
+            const concreteMat = new THREE.MeshStandardMaterial({ 
+                color: 0x95a5a6, // Concrete Grey
+                roughness: 0.9
+            });
+
+            const doorMat = new THREE.MeshStandardMaterial({
+                color: 0x5d4037, // Wood door
+            });
+
+            const dirtMat = new THREE.MeshStandardMaterial({
+                color: 0x5d4037, // Earthy brown/dirt color
+                roughness: 1.0,
+                flatShading: true
+            });
+
+            // --- GROUND (DIRT TERRAIN) ---
+            // Create a plane and displace vertices to simulate dirt texture
+            const groundGeo = new THREE.PlaneGeometry(20, 20, 32, 32);
+            const count = groundGeo.attributes.position.count;
+            for(let i = 0; i < count; i++) {
+                const z = groundGeo.attributes.position.getZ(i);
+                // Add random noise to create uneven terrain
+                groundGeo.attributes.position.setZ(i, z + (Math.random() - 0.5) * 0.4);
+            }
+            groundGeo.computeVertexNormals();
+            
+            const ground = new THREE.Mesh(groundGeo, dirtMat);
+            ground.rotation.x = -Math.PI / 2;
+            ground.position.y = -2; // Ground level
+            ground.receiveShadow = true;
+            mainGroup.add(ground);
+
+            // --- HOUSE GROUP ---
+            const houseGroup = new THREE.Group();
+
+            // 1. Foundation (Concrete Slab)
+            const foundationGeo = new THREE.BoxGeometry(4.4, 0.5, 4.4);
+            const foundation = new THREE.Mesh(foundationGeo, concreteMat);
+            foundation.position.y = -1.75; // Sits just above ground at -2
+            foundation.castShadow = true;
+            foundation.receiveShadow = true;
+            houseGroup.add(foundation);
+
+            // 2. Main Body (Brick)
+            const bodyGeo = new THREE.BoxGeometry(4, 2.5, 4);
+            const body = new THREE.Mesh(bodyGeo, brickMat);
+            body.position.y = -0.25; // On top of foundation (-1.5 + 1.25)
+            body.castShadow = true;
+            body.receiveShadow = true;
+            houseGroup.add(body);
+
+            // 3. Roof (Dark Tiles)
+            const roofGeo = new THREE.ConeGeometry(3.5, 1.5, 4); // Pyramid roof
+            const roof = new THREE.Mesh(roofGeo, roofMat);
+            roof.position.y = 1.75; // Body height/2 + roof height/2 roughly
+            roof.rotation.y = Math.PI / 4; // Rotate to align
+            roof.castShadow = true;
+            houseGroup.add(roof);
+
+            // 4. Door
+            const doorGeo = new THREE.BoxGeometry(1, 1.8, 0.1);
+            const door = new THREE.Mesh(doorGeo, doorMat);
+            door.position.set(0, -0.6, 2.05); // Front face
+            houseGroup.add(door);
+
+            // 5. Windows
+            const windowGeo = new THREE.BoxGeometry(0.8, 0.8, 0.1);
+            const windowMat = new THREE.MeshStandardMaterial({ color: 0x87ceeb, roughness: 0.2 }); // Glass blue
+            
+            const w1 = new THREE.Mesh(windowGeo, windowMat);
+            w1.position.set(-1.2, 0.2, 2.05);
+            houseGroup.add(w1);
+
+            const w2 = new THREE.Mesh(windowGeo, windowMat);
+            w2.position.set(1.2, 0.2, 2.05);
+            houseGroup.add(w2);
+
+            // 6. Chimney
+            const chimneyGeo = new THREE.BoxGeometry(0.6, 1.5, 0.6);
+            const chimney = new THREE.Mesh(chimneyGeo, brickMat);
+            chimney.position.set(1, 2, -1);
+            houseGroup.add(chimney);
+
+            // 7. Porch Steps
+            const stepGeo = new THREE.BoxGeometry(1.2, 0.15, 0.4);
+            const step1 = new THREE.Mesh(stepGeo, concreteMat);
+            step1.position.set(0, -1.5, 2.3);
+            houseGroup.add(step1);
+            
+            const step2 = new THREE.Mesh(stepGeo, concreteMat);
+            step2.position.set(0, -1.65, 2.6);
+            houseGroup.add(step2);
+
+            mainGroup.add(houseGroup);
+            scene.add(mainGroup);
+
+            // --- ANIMATION LOGIC ---
+            
+            let frameId;
+            const animate = () => {
+                frameId = requestAnimationFrame(animate);
+                renderer.render(scene, camera);
+            };
+            animate();
+
+            // Resize Handler
+            const handleResize = () => {
+                if (!container) return;
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            };
+            window.addEventListener('resize', handleResize);
+
+            // Scroll Logic (Connects to existing scroll listener structure)
+            const section = document.getElementById('future-living');
+            const info1 = document.getElementById('info-1');
+            const info2 = document.getElementById('info-2');
+
+            const handleScroll = () => {
+                const rect = section.getBoundingClientRect();
+                const start = rect.top;
+                const height = rect.height;
+                const viewportHeight = window.innerHeight;
+
+                // Check if section is active
+                if (start < viewportHeight && start > -height) {
+                    // Calculate progress (0 to 1) based on how far we've scrolled into the section
+                    const rawProgress = (viewportHeight - start) / (height + viewportHeight);
+                    const progress = Math.max(0, Math.min(1, rawProgress));
+
+                    // Rotate entire group based on scroll
+                    mainGroup.rotation.y = progress * Math.PI * 2 + 0.5; 
+                    
+                    // Info visibility logic (Same as before)
+                    if (progress > 0.2 && progress < 0.45) {
+                        info1.classList.remove('opacity-0', 'translate-y-10');
+                        info2.classList.add('opacity-0', 'translate-y-10');
+                    } 
+                    else if (progress > 0.55 && progress < 0.8) {
+                        info1.classList.add('opacity-0', 'translate-y-10');
+                        info2.classList.remove('opacity-0', 'translate-y-10');
+                    } 
+                    else {
+                        info1.classList.add('opacity-0', 'translate-y-10');
+                        info2.classList.add('opacity-0', 'translate-y-10');
+                    }
+                }
+            };
+            window.addEventListener('scroll', handleScroll);
+        };
+
+        // Initialize Three.js once DOM is ready
+        if (document.readyState === 'complete') {
+            initThreeJS();
+        } else {
+            window.addEventListener('load', initThreeJS);
+        }
+    </script>
+</body>
+</html>

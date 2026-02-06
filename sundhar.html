@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIZZA ARTISAN | Premium Slices</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,900;1,900&family=Plus+Jakarta+Sans:wght@300;400;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #ff4d00;
+            --bg: #0a0a0a;
+        }
+        body {
+            background-color: var(--bg);
+            color: white;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        
+        html { scroll-behavior: smooth; }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .pizza-shadow {
+            filter: drop-shadow(0 25px 50px rgba(0,0,0,0.8));
+        }
+
+        .floating-ingredient {
+            position: absolute;
+            pointer-events: none;
+            z-index: 5;
+            width: 80px;
+            opacity: 0.8;
+        }
+
+        .menu-card:hover img {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        @media (max-width: 768px) {
+            .floating-ingredient { width: 40px; }
+        }
+
+        input, select, textarea {
+            transition: all 0.3s ease;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 2px rgba(255, 77, 0, 0.2);
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, #ff4d00, #ff8c00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 px-6 py-4 flex justify-between items-center transition-all duration-500" id="navbar">
+        <div class="text-2xl font-black italic tracking-tighter text-orange-600">PIZZA.ART</div>
+        <div class="hidden md:flex space-x-8 text-sm font-bold uppercase tracking-widest">
+            <a href="#hero" class="hover:text-orange-500 transition">Home</a>
+            <a href="#story" class="hover:text-orange-500 transition">Our Story</a>
+            <a href="#menu" class="hover:text-orange-500 transition">Menu</a>
+            <a href="#process" class="hover:text-orange-500 transition">Process</a>
+            <a href="#order" class="bg-orange-600 px-6 py-2 rounded-full hover:bg-orange-500 transition">Order Now</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero" class="relative min-h-screen flex flex-col items-center justify-center pt-20 overflow-hidden">
+        <div class="container mx-auto px-6 text-center z-10">
+            <h1 class="text-6xl md:text-[120px] font-serif leading-none mb-4 opacity-0 translate-y-10" id="hero-title">
+                CRUNCHY <br> <span class="text-orange-600 italic">PERFECTION</span>
+            </h1>
+            <p class="max-w-xl mx-auto text-zinc-400 text-lg md:text-xl mb-10 opacity-0" id="hero-sub">
+                Experience the heritage of wood-fired Neapolitan pizza, delivered with modern soul.
+            </p>
+        </div>
+
+        <div class="relative w-full max-w-2xl px-6 py-10 z-20" id="pizza-container">
+            <img src="https://pngimg.com/uploads/pizza/pizza_PNG44090.png" alt="Main Pizza" class="w-full h-auto pizza-shadow select-none" id="main-pizza">
+            
+            <img src="https://pngimg.com/uploads/tomato/tomato_PNG12588.png" class="floating-ingredient top-0 left-10" id="ing-1">
+            <img src="https://pngimg.com/uploads/spinach/spinach_PNG25.png" class="floating-ingredient top-20 right-10" id="ing-2">
+            <img src="https://pngimg.com/uploads/pepper/pepper_PNG1226.png" class="floating-ingredient bottom-10 left-20" id="ing-3">
+            <img src="https://pngimg.com/uploads/mushroom/mushroom_PNG3197.png" class="floating-ingredient bottom-0 right-20" id="ing-4">
+        </div>
+    </section>
+
+    <!-- Visual Story Section -->
+    <section id="story" class="min-h-[80vh] flex items-center py-32 relative">
+        <div class="container mx-auto px-6 grid md:grid-cols-2 gap-16 items-center">
+            <div class="relative" id="story-img-wrap">
+                <div class="absolute -inset-4 bg-orange-600/20 blur-3xl rounded-full"></div>
+                <img src="https://pngimg.com/uploads/pizza/pizza_PNG44077.png" class="relative z-10 w-full rotate-12" alt="Side Pizza">
+            </div>
+            <div id="story-content">
+                <h2 class="text-4xl md:text-6xl font-serif mb-6">Crafted with <br> <span class="text-orange-600">Pure Obsession</span></h2>
+                <p class="text-zinc-400 leading-relaxed mb-8">
+                    Our dough undergoes a 48-hour cold fermentation process, resulting in a crust that is airy, charred, and incredibly light. We source our San Marzano tomatoes and Buffalo Mozzarella directly from the heart of Italy.
+                </p>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="glass p-6 rounded-3xl">
+                        <span class="block text-3xl font-bold text-orange-500">450°C</span>
+                        <span class="text-xs uppercase tracking-widest text-zinc-500">Wood Fire Heat</span>
+                    </div>
+                    <div class="glass p-6 rounded-3xl">
+                        <span class="block text-3xl font-bold text-orange-500">100%</span>
+                        <span class="text-xs uppercase tracking-widest text-zinc-500">Organic Flour</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="menu" class="py-32 px-6 bg-zinc-950/50">
+        <div class="container mx-auto">
+            <div class="text-center mb-20">
+                <h2 class="text-5xl md:text-7xl font-serif mb-6">The <span class="text-orange-600">Masterpieces</span></h2>
+                <p class="text-zinc-500 max-w-lg mx-auto">Selected from the finest ingredients, crafted for the ultimate sensory experience.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="menu-grid">
+                <!-- Menu Item 1 -->
+                <div class="menu-card glass p-8 rounded-[40px] transition-all duration-500 hover:bg-white/10 group">
+                    <div class="overflow-hidden rounded-2xl mb-6">
+                        <img src="https://pngimg.com/uploads/pizza/pizza_PNG44084.png" class="w-full h-48 object-contain transition-transform duration-500" alt="Pizza">
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2">Truffle Majesty</h3>
+                    <p class="text-zinc-500 text-sm mb-6">Black truffle cream, wild mushrooms, fior di latte, and fresh chives.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-2xl font-black text-orange-500">$26</span>
+                        <a href="#order" class="bg-white/10 px-4 py-2 rounded-full text-xs font-bold hover:bg-orange-600 transition">SELECT</a>
+                    </div>
+                </div>
+
+                <!-- Menu Item 2 -->
+                <div class="menu-card glass p-8 rounded-[40px] transition-all duration-500 hover:bg-white/10 group">
+                    <div class="overflow-hidden rounded-2xl mb-6">
+                        <img src="https://pngimg.com/uploads/pizza/pizza_PNG44082.png" class="w-full h-48 object-contain transition-transform duration-500" alt="Pizza">
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2">Spicy Diavola</h3>
+                    <p class="text-zinc-500 text-sm mb-6">Spiced salami, Nduja, red chilies, and smoked provola cheese.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-2xl font-black text-orange-500">$22</span>
+                        <a href="#order" class="bg-white/10 px-4 py-2 rounded-full text-xs font-bold hover:bg-orange-600 transition">SELECT</a>
+                    </div>
+                </div>
+
+                <!-- Menu Item 3 -->
+                <div class="menu-card glass p-8 rounded-[40px] transition-all duration-500 hover:bg-white/10 group">
+                    <div class="overflow-hidden rounded-2xl mb-6">
+                        <img src="https://pngimg.com/uploads/pizza/pizza_PNG44078.png" class="w-full h-48 object-contain transition-transform duration-500" alt="Pizza">
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2">Garden Pesto</h3>
+                    <p class="text-zinc-500 text-sm mb-6">Basil pesto base, heirloom tomatoes, pine nuts, and burrata heart.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-2xl font-black text-orange-500">$24</span>
+                        <a href="#order" class="bg-white/10 px-4 py-2 rounded-full text-xs font-bold hover:bg-orange-600 transition">SELECT</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Process Section -->
+    <section id="process" class="py-32 relative overflow-hidden">
+        <div class="container mx-auto px-6">
+            <div class="grid lg:grid-cols-2 gap-20 items-center">
+                <div class="space-y-12" id="process-steps">
+                    <h2 class="text-5xl md:text-7xl font-serif">The <span class="text-orange-600">Ritual</span></h2>
+                    
+                    <div class="process-step relative pl-12 border-l border-white/10 pb-12">
+                        <div class="absolute left-[-9px] top-0 w-4 h-4 rounded-full bg-orange-600"></div>
+                        <h4 class="text-xl font-bold text-orange-500 mb-2">01. The Dough</h4>
+                        <p class="text-zinc-400">48-hour slow fermentation using Type 00 flour and sea salt for a cloud-like texture.</p>
+                    </div>
+
+                    <div class="process-step relative pl-12 border-l border-white/10 pb-12">
+                        <div class="absolute left-[-9px] top-0 w-4 h-4 rounded-full bg-orange-600"></div>
+                        <h4 class="text-xl font-bold text-orange-500 mb-2">02. Hand Stretching</h4>
+                        <p class="text-zinc-400">Never using a rolling pin. We stretch by hand to preserve the precious air bubbles.</p>
+                    </div>
+
+                    <div class="process-step relative pl-12 border-l border-white/10 pb-12">
+                        <div class="absolute left-[-9px] top-0 w-4 h-4 rounded-full bg-orange-600"></div>
+                        <h4 class="text-xl font-bold text-orange-500 mb-2">03. High Heat Blast</h4>
+                        <p class="text-zinc-400">60-90 seconds in our 450°C wood oven creates the iconic 'leopard' charring.</p>
+                    </div>
+                </div>
+                <div class="relative">
+                    <div class="absolute inset-0 bg-orange-600/10 blur-[120px] rounded-full"></div>
+                    <img src="https://pngimg.com/uploads/pizza/pizza_PNG44093.png" class="w-full relative z-10 floating-pizza" alt="Process Pizza">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="py-32 bg-zinc-900/30">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row gap-8">
+                <div class="glass p-10 rounded-[40px] flex-1 translate-y-10 testimonial opacity-0">
+                    <p class="text-xl italic mb-6">"The crust is unlike anything I've ever had. It's light as air but carries the soul of Italy."</p>
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 bg-orange-600 rounded-full flex items-center justify-center font-bold">JD</div>
+                        <div>
+                            <p class="font-bold">Julian De Luca</p>
+                            <p class="text-xs text-zinc-500 uppercase tracking-widest">Food Critic</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass p-10 rounded-[40px] flex-1 testimonial opacity-0">
+                    <p class="text-xl italic mb-6">"Watching the PDF download after booking is such a satisfying touch. Truly modern pizza."</p>
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 bg-zinc-800 rounded-full flex items-center justify-center font-bold">SK</div>
+                        <div>
+                            <p class="font-bold">Sarah K.</p>
+                            <p class="text-xs text-zinc-500 uppercase tracking-widest">Loyal Fan</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking Section -->
+    <section id="order" class="py-32 px-6">
+        <div class="container mx-auto max-w-5xl">
+            <div class="glass rounded-[40px] p-8 md:p-16 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-orange-600/10 blur-[100px] pointer-events-none"></div>
+
+                <div class="grid lg:grid-cols-5 gap-12 items-start">
+                    <div class="lg:col-span-2">
+                        <h3 class="text-4xl font-serif mb-4">Book Your <br> Table or Takeaway</h3>
+                        <p class="text-zinc-500 mb-8">Fill in the details below. Once confirmed, your official receipt will be generated and downloaded instantly.</p>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-center space-x-4 text-sm text-zinc-400">
+                                <span class="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center text-orange-500">✓</span>
+                                <span>Instant Confirmation</span>
+                            </div>
+                            <div class="flex items-center space-x-4 text-sm text-zinc-400">
+                                <span class="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center text-orange-500">✓</span>
+                                <span>Custom Recipe PDF</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="order-form" class="lg:col-span-3 space-y-6">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label class="text-xs font-bold uppercase tracking-wider text-zinc-500 ml-1">Full Name</label>
+                                <input type="text" id="cust-name" placeholder="Enzo Ferrari" required 
+                                    class="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-white outline-none">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-xs font-bold uppercase tracking-wider text-zinc-500 ml-1">Phone Number</label>
+                                <input type="tel" id="cust-phone" placeholder="+1 (555) 000-0000" required
+                                    class="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-white outline-none">
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold uppercase tracking-wider text-zinc-500 ml-1">Select Your Masterpiece</label>
+                            <select id="pizza-choice" class="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-white outline-none appearance-none cursor-pointer">
+                                <option class="bg-zinc-900" value="Truffle Majesty - $26">Truffle Majesty - $26</option>
+                                <option class="bg-zinc-900" value="Spicy Diavola - $22">Spicy Diavola - $22</option>
+                                <option class="bg-zinc-900" value="Garden Pesto - $24">Garden Pesto - $24</option>
+                                <option class="bg-zinc-900" value="The Classic Queen - $18">The Classic Queen - $18</option>
+                            </select>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold uppercase tracking-wider text-zinc-500 ml-1">Special Instructions</label>
+                            <textarea id="cust-notes" placeholder="Extra crispy, please..." rows="3"
+                                class="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-white outline-none"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full group relative bg-orange-600 py-5 rounded-2xl font-bold text-lg overflow-hidden transition-all hover:bg-orange-500 shadow-2xl shadow-orange-600/20">
+                            <span class="relative z-10">PLACE ORDER & GET PDF RECEIPT</span>
+                            <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-20 bg-black border-t border-white/5">
+        <div class="container mx-auto px-6 grid md:grid-cols-4 gap-12 text-center md:text-left">
+            <div class="md:col-span-2">
+                <div class="text-3xl font-black italic text-orange-600 mb-6">PIZZA.ART</div>
+                <p class="text-zinc-500 max-w-sm">Bringing the authentic taste of Naples to your neighborhood with a modern, digital-first experience.</p>
+            </div>
+            <div>
+                <h5 class="text-sm font-bold uppercase tracking-widest mb-6">Explore</h5>
+                <ul class="space-y-4 text-zinc-500 text-sm">
+                    <li><a href="#hero" class="hover:text-white transition">Home</a></li>
+                    <li><a href="#menu" class="hover:text-white transition">Menu</a></li>
+                    <li><a href="#order" class="hover:text-white transition">Order Now</a></li>
+                </ul>
+            </div>
+            <div>
+                <h5 class="text-sm font-bold uppercase tracking-widest mb-6">Connect</h5>
+                <ul class="space-y-4 text-zinc-500 text-sm">
+                    <li>Instagram</li>
+                    <li>Twitter</li>
+                    <li>LinkedIn</li>
+                </ul>
+            </div>
+        </div>
+        <div class="text-center text-zinc-800 text-[10px] mt-20 uppercase tracking-[0.3em]">
+            &copy; 2024 PIZZA ARTISAN. Handcrafted with passion.
+        </div>
+    </footer>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        window.addEventListener('load', () => {
+            const tl = gsap.timeline();
+            tl.to("#hero-title", { opacity: 1, y: 0, duration: 1.2, ease: "power4.out" })
+              .to("#hero-sub", { opacity: 1, duration: 0.8 }, "-=0.6")
+              .from("#pizza-container", { scale: 0.8, opacity: 0, duration: 1.5, ease: "elastic.out(1, 0.5)" }, "-=0.5");
+        });
+
+        // Main Parallax
+        gsap.to("#main-pizza", {
+            rotation: 360,
+            y: 100,
+            scale: 1.1,
+            scrollTrigger: {
+                trigger: "#hero",
+                start: "top top",
+                end: "bottom top",
+                scrub: 1
+            }
+        });
+
+        // Floating Ingredients
+        const ingredients = ["#ing-1", "#ing-2", "#ing-3", "#ing-4"];
+        ingredients.forEach((ing, i) => {
+            gsap.to(ing, {
+                y: (i + 1) * -250,
+                x: i % 2 === 0 ? 150 : -150,
+                rotation: 180,
+                scrollTrigger: {
+                    trigger: "#hero",
+                    start: "top top",
+                    end: "bottom top",
+                    scrub: 1.5
+                }
+            });
+        });
+
+        // Menu Grid Animations
+        gsap.from(".menu-card", {
+            y: 50,
+            opacity: 0,
+            stagger: 0.2,
+            duration: 1,
+            scrollTrigger: {
+                trigger: "#menu-grid",
+                start: "top 80%",
+            }
+        });
+
+        // Process Steps Timeline
+        gsap.from(".process-step", {
+            x: -50,
+            opacity: 0,
+            stagger: 0.3,
+            scrollTrigger: {
+                trigger: "#process-steps",
+                start: "top 70%",
+            }
+        });
+
+        // Floating Process Pizza
+        gsap.to(".floating-pizza", {
+            y: 30,
+            duration: 2,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut"
+        });
+
+        // Testimonials Reveal
+        gsap.to(".testimonial", {
+            opacity: 1,
+            y: 0,
+            stagger: 0.3,
+            scrollTrigger: {
+                trigger: ".testimonial",
+                start: "top 85%",
+            }
+        });
+
+        // Navbar effect
+        window.onscroll = function() {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('glass', 'py-2');
+                nav.classList.remove('py-4');
+            } else {
+                nav.classList.remove('glass', 'py-2');
+                nav.classList.add('py-4');
+            }
+        };
+
+        // PDF Generation Logic
+        document.getElementById('order-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const { jsPDF } = window.jspdf;
+            const btn = e.target.querySelector('button');
+            const originalText = btn.innerText;
+            
+            btn.innerText = "GENERATING RECEIPT...";
+            btn.disabled = true;
+
+            const name = document.getElementById('cust-name').value;
+            const phone = document.getElementById('cust-phone').value;
+            const pizza = document.getElementById('pizza-choice').value;
+            const notes = document.getElementById('cust-notes').value || "None";
+            const orderID = "ART-" + Math.floor(Math.random() * 1000000);
+
+            const doc = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: 'a5'
+            });
+
+            doc.setFillColor(255, 77, 0);
+            doc.rect(0, 0, 148, 30, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(22);
+            doc.setFont("helvetica", "bold");
+            doc.text("PIZZA ARTISAN", 74, 18, { align: "center" });
+            doc.setFontSize(8);
+            doc.text("OFFICIAL ORDER CONFIRMATION", 74, 25, { align: "center" });
+
+            doc.setTextColor(40, 40, 40);
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal");
+            
+            let y = 45;
+            doc.text(`Order ID:`, 15, y);
+            doc.setFont("helvetica", "bold");
+            doc.text(orderID, 45, y);
+            
+            y += 10;
+            doc.setFont("helvetica", "normal");
+            doc.text(`Date:`, 15, y);
+            doc.text(new Date().toLocaleString(), 45, y);
+
+            y += 15;
+            doc.setDrawColor(230, 230, 230);
+            doc.line(15, y, 133, y);
+            
+            y += 10;
+            doc.setFont("helvetica", "bold");
+            doc.text("CUSTOMER DETAILS", 15, y);
+            doc.setFont("helvetica", "normal");
+            y += 7;
+            doc.text(`Name: ${name}`, 15, y);
+            y += 6;
+            doc.text(`Phone: ${phone}`, 15, y);
+
+            y += 15;
+            doc.setFont("helvetica", "bold");
+            doc.text("ITEM DESCRIPTION", 15, y);
+            doc.setFont("helvetica", "normal");
+            y += 7;
+            doc.setFillColor(245, 245, 245);
+            doc.rect(15, y, 118, 12, 'F');
+            doc.text(pizza, 20, y + 7);
+
+            y += 25;
+            doc.setFont("helvetica", "bold");
+            doc.text("SPECIAL NOTES", 15, y);
+            doc.setFont("helvetica", "normal");
+            y += 7;
+            doc.setFontSize(8);
+            doc.text(notes, 15, y, { maxWidth: 118 });
+
+            doc.setFontSize(9);
+            doc.setTextColor(150, 150, 150);
+            doc.text("Please show this PDF at the counter for pickup.", 74, 190, { align: "center" });
+            doc.text("www.pizza-artisan.com", 74, 195, { align: "center" });
+
+            doc.save(`Order_${orderID}.pdf`);
+
+            setTimeout(() => {
+                btn.innerText = "SUCCESS! DOWNLOADED";
+                btn.classList.replace('bg-orange-600', 'bg-green-600');
+                
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                    btn.classList.replace('bg-green-600', 'bg-orange-600');
+                    document.getElementById('order-form').reset();
+                }, 3000);
+            }, 500);
+        });
+    </script>
+</body>
+</html>

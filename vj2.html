@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alex | Creative Developer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+
+        /* --- 3D SCROLL CORE SETUP --- */
+        html {
+            height: 100%;
+            overflow: hidden; /* Important for the effect */
+        }
+
+        body {
+            height: 100%;
+            overflow-x: hidden;
+            overflow-y: scroll; /* Scroll happens here */
+            background-color: #020617; /* Slate 950 */
+            font-family: 'Space Grotesk', sans-serif;
+            
+            /* The Magic: Grid + Perspective */
+            display: grid;
+            justify-items: center;
+            gap: 20px; /* Space between 'walls' */
+            perspective: 800px; /* Depth of the hallway */
+            perspective-origin: center 40%; /* Camera height */
+            padding-top: 100px;
+            padding-bottom: 200px;
+        }
+
+        /* --- THE WALLS (Boxes) --- */
+        .box {
+            /* Branding Colors adapted to 3D effect */
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border: 1px solid rgba(56, 189, 248, 0.1);
+            width: 90vw; /* Responsive width */
+            max-width: 1200px;
+            min-height: 400px;
+            
+            /* 3D Properties */
+            transform-style: preserve-3d;
+            transform-origin: right center;
+            /* Start tilted left */
+            transform: translateX(-50%) rotateY(45deg); 
+            
+            /* Aesthetics */
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 0 2px rgba(56, 189, 248, 0.05);
+            border-radius: 12px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: transform 0.5s ease, box-shadow 0.5s ease, border-color 0.3s;
+            position: relative;
+        }
+
+        /* Right Side Walls */
+        .box.box-right {
+            /* Flip origin and rotation */
+            transform-origin: left center;
+            transform: translateX(50%) rotateY(-45deg);
+        }
+
+        /* --- ADD-ON: Hover Effects --- */
+        .box:hover {
+            border-color: rgba(56, 189, 248, 0.5);
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.1), inset 0 0 20px rgba(56, 189, 248, 0.1);
+            z-index: 10; /* Bring to front slightly */
+        }
+
+        /* --- ADD-ON: Custom Scrollbar --- */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #38bdf8; border-radius: 4px; }
+
+        /* --- Content Styling Inside Boxes --- */
+        .content-inner {
+            transform: translateZ(20px); /* Lifts text off the wall */
+            opacity: 0.9;
+        }
+
+        h2 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Specific modifications for readability in 3D */
+        .text-neon { color: #38bdf8; text-shadow: 0 0 10px rgba(56, 189, 248, 0.5); }
+        
+        /* Mobile adjust: Flatten the 3D effect slightly on small screens */
+        @media (max-width: 768px) {
+            body { perspective: 1200px; padding-top: 80px; }
+            .box { 
+                transform: translateX(0) rotateY(0) !important; /* Reset 3D for usability on mobile */
+                width: 90%; 
+                margin-bottom: 20px;
+                min-height: auto;
+            }
+            .box.box-right { transform: translateX(0) rotateY(0) !important; }
+            html, body { overflow: auto; height: auto; display: block; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Fixed Navigation (Stays on top of 3D world) -->
+    <nav class="fixed w-full z-50 top-0 py-6 px-6 md:px-12 flex justify-between items-center bg-slate-950/80 backdrop-blur-md border-b border-white/10">
+        <div class="text-2xl font-bold tracking-tighter text-white">ALEX<span class="text-sky-400">.DEV</span></div>
+        <div class="hidden md:flex space-x-8 font-medium text-slate-300">
+            <a href="#" class="hover:text-sky-400 transition-colors">Home</a>
+            <a href="#" class="hover:text-sky-400 transition-colors">Projects</a>
+            <a href="#" class="hover:text-sky-400 transition-colors">Contact</a>
+        </div>
+        <a href="#contact" class="hidden md:block border border-sky-400 text-sky-400 px-5 py-2 rounded-full hover:bg-sky-400 hover:text-slate-900 transition-all duration-300">
+            Hire Me
+        </a>
+    </nav>
+
+    <!-- 3D GALLERY WALKTHROUGH -->
+
+    <!-- Wall 1 (Left): Intro -->
+    <div class="box">
+        <div class="content-inner text-right">
+            <p class="text-sky-400 tracking-widest uppercase font-bold mb-2">Welcome</p>
+            <h2>CREATIVE<br>DEVELOPER</h2>
+            <p class="text-slate-400 text-xl max-w-lg ml-auto">
+                Scroll down to walk through the gallery of my work and experience.
+            </p>
+            <div class="mt-6 flex justify-end gap-3">
+                <i class="fa-solid fa-arrow-down-long text-3xl text-sky-400 animate-bounce"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wall 2 (Right): About -->
+    <div class="box box-right">
+        <div class="content-inner text-left">
+            <div class="flex items-center gap-4 mb-4">
+                <img src="https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?q=80&w=150&auto=format&fit=crop" class="w-20 h-20 rounded-full border-2 border-sky-400" alt="Avatar">
+                <div>
+                    <h3 class="text-2xl text-white font-bold">About Me</h3>
+                    <p class="text-slate-400 text-sm">Based in The Metaverse</p>
+                </div>
+            </div>
+            <p class="text-slate-300 text-lg leading-relaxed max-w-xl">
+                I build immersive web experiences. I specialize in <span class="text-neon">React</span>, <span class="text-neon">3D WebGL</span>, and UI Design. I turn static concepts into living, breathing digital worlds.
+            </p>
+        </div>
+    </div>
+
+    <!-- Wall 3 (Left): Project 1 -->
+    <div class="box group">
+        <div class="absolute inset-0 z-0 opacity-20 group-hover:opacity-40 transition-opacity">
+            <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1000&auto=format&fit=crop" class="w-full h-full object-cover rounded-xl" alt="Crypto Project">
+        </div>
+        <div class="content-inner relative z-10 text-right">
+            <span class="bg-sky-500 text-white text-xs px-2 py-1 rounded mb-2 inline-block">FEATURED</span>
+            <h2>Crypto Dashboard</h2>
+            <p class="text-slate-300 mb-4">Real-time data visualization for traders.</p>
+            <button class="border border-sky-400 text-sky-400 px-6 py-2 rounded hover:bg-sky-400 hover:text-white transition-all">
+                View Project
+            </button>
+        </div>
+    </div>
+
+    <!-- Wall 4 (Right): Project 2 -->
+    <div class="box box-right group">
+        <div class="absolute inset-0 z-0 opacity-20 group-hover:opacity-40 transition-opacity">
+            <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=2015&auto=format&fit=crop" class="w-full h-full object-cover rounded-xl" alt="Agency Project">
+        </div>
+        <div class="content-inner relative z-10 text-left">
+            <span class="bg-purple-500 text-white text-xs px-2 py-1 rounded mb-2 inline-block">DESIGN</span>
+            <h2>Neon Agency</h2>
+            <p class="text-slate-300 mb-4">Award-winning landing page with GSAP animations.</p>
+            <button class="border border-purple-400 text-purple-400 px-6 py-2 rounded hover:bg-purple-400 hover:text-white transition-all">
+                View Project
+            </button>
+        </div>
+    </div>
+
+    <!-- Wall 5 (Left): Stats -->
+    <div class="box">
+        <div class="content-inner w-full">
+            <h2 class="text-center mb-8">My Stats</h2>
+            <div class="grid grid-cols-3 gap-4 text-center">
+                <div class="p-4 bg-slate-800/50 rounded-lg border border-white/5 hover:border-sky-400/50 transition">
+                    <div class="text-3xl font-bold text-sky-400">5+</div>
+                    <div class="text-xs text-slate-400 uppercase">Years</div>
+                </div>
+                <div class="p-4 bg-slate-800/50 rounded-lg border border-white/5 hover:border-sky-400/50 transition">
+                    <div class="text-3xl font-bold text-sky-400">50+</div>
+                    <div class="text-xs text-slate-400 uppercase">Projects</div>
+                </div>
+                <div class="p-4 bg-slate-800/50 rounded-lg border border-white/5 hover:border-sky-400/50 transition">
+                    <div class="text-3xl font-bold text-sky-400">100%</div>
+                    <div class="text-xs text-slate-400 uppercase">Commitment</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wall 6 (Right): Contact -->
+    <div class="box box-right" id="contact">
+        <div class="content-inner text-center w-full">
+            <i class="fa-regular fa-paper-plane text-5xl text-sky-400 mb-6"></i>
+            <h2>Let's Talk</h2>
+            <p class="text-slate-400 mb-8">Have an idea? Let's build the future together.</p>
+            
+            <a href="mailto:hello@alex.dev" class="inline-block bg-gradient-to-r from-sky-500 to-indigo-600 text-white text-xl font-bold py-4 px-10 rounded-full shadow-lg shadow-sky-500/30 hover:scale-105 transition-transform">
+                hello@alex.dev
+            </a>
+
+            <div class="flex justify-center gap-6 mt-10">
+                <a href="#" class="text-slate-400 hover:text-white text-2xl transition"><i class="fa-brands fa-github"></i></a>
+                <a href="#" class="text-slate-400 hover:text-white text-2xl transition"><i class="fa-brands fa-twitter"></i></a>
+                <a href="#" class="text-slate-400 hover:text-white text-2xl transition"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Wall (Center) -->
+    <div class="box" style="transform: rotateY(0); width: 60vw; min-height: 100px; text-align: center; margin-top: 50px;">
+        <p class="text-slate-500">© 2023 Alex.Dev Portfolio. All Rights Reserved.</p>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airplanes | The Guide</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+
+    <!-- Three.js & Loaders -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js"></script>
+
+    <style>
+        :root {
+            --padding: 10vmin;
+            /* Requested Colors */
+            --color-background: #233D4C;
+            /* Dark Blue */
+            --color-accent: #FD802E;
+            /* Orange */
+            --color-text: #FD802E;
+            /* Orange Text */
+            --color-text-light: #ffffff;
+
+            /* Add global cloud speed var? No, JS handles it. */
+
+            --font-size-large: 8vw;
+            --font-size-medium: 4vw;
+            --font-size-normal: 2vw;
+        }
+
+        @media only screen and (min-width: 800px) {
+            :root {
+                --font-size-large: 64px;
+                --font-size-medium: 32px;
+                --font-size-normal: 16px;
+            }
+        }
+
+        @media only screen and (max-width: 500px) {
+            :root {
+                --font-size-large: 40px;
+                --font-size-medium: 20px;
+                --font-size-normal: 14px;
+            }
+        }
+
+        html,
+        body {
+            margin: 0;
+            min-height: 100%;
+            min-width: 100%;
+            font-family: 'Libre Baskerville', serif;
+            background-color: var(--color-background);
+            color: var(--color-text);
+            font-weight: 400;
+            font-size: var(--font-size-normal);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        a {
+            color: var(--color-text-light);
+            text-decoration: underline;
+            text-decoration-color: var(--color-accent);
+        }
+
+        ul {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        li {
+            margin-top: 10px;
+        }
+
+        /* Canvas fixed behind content */
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 2;
+            pointer-events: none;
+            visibility: hidden;
+            opacity: 0;
+        }
+
+        .content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .trigger {
+            position: absolute;
+            top: 0;
+            height: 100%;
+        }
+
+        .section {
+            position: relative;
+            padding: var(--padding);
+            width: calc(100vw - (var(--padding) * 2));
+            height: calc(100vh - (var(--padding) * 2));
+            margin: 0 auto;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .section.dark {
+            color: var(--color-text-light);
+            /* Darker shade of the blue for contrast sections */
+            background-color: #1a2d38;
+        }
+
+        .section.right {
+            text-align: right;
+            align-items: flex-end;
+        }
+
+        /* Blueprint Section */
+        .blueprint {
+            position: relative;
+            background-color: #131C2A;
+            background-image:
+                linear-gradient(rgba(253, 128, 46, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(253, 128, 46, 0.1) 1px, transparent 1px),
+                linear-gradient(rgba(253, 128, 46, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(253, 128, 46, .05) 1px, transparent 1px);
+            background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+            background-position: -2px -2px, -2px -2px, -1px -1px, -1px -1px;
+            background-attachment: fixed;
+        }
+
+        .blueprint svg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            stroke: var(--color-accent);
+            pointer-events: none;
+            visibility: hidden;
+            z-index: 100;
+        }
+
+        .blueprint .dark {
+            background-color: transparent;
+        }
+
+        /* Ground Container */
+        .ground-container {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ground-container .parallax {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: -100px;
+            background-repeat: no-repeat;
+            background-position: top center;
+            background-size: cover;
+            transform-origin: top center;
+        }
+
+        .ground-container .ground {
+            z-index: -1;
+            /* Used a generic ground image, tinted via CSS to match theme if needed */
+            background-image: url("https://assets.codepen.io/557388/background-reduced.jpg");
+            filter: sepia(0.5) hue-rotate(180deg) saturate(0.5);
+            /* Tinting it blue-ish */
+        }
+
+        .ground-container .clouds {
+            z-index: 2;
+            background-image: url("https://assets.codepen.io/557388/clouds.png");
+        }
+
+        .scroll-cta,
+        .credits {
+            position: absolute;
+            bottom: var(--padding);
+        }
+
+        .scroll-cta {
+            font-size: var(--font-size-medium);
+            opacity: 0;
+            color: var(--color-accent);
+        }
+
+        .sunset {
+            background: url("https://assets.codepen.io/557388/sunset-reduced.jpg") no-repeat top center;
+            background-size: cover;
+            transform-origin: top center;
+        }
+
+        h1,
+        h2 {
+            font-size: var(--font-size-large);
+            margin: 0 0 2vmin 0;
+            font-weight: 700;
+            display: inline-block;
+            color: var(--color-accent);
+        }
+
+        h3 {
+            font-size: var(--font-size-medium);
+            font-weight: 400;
+            margin: 0;
+            color: white;
+        }
+
+        p {
+            margin: 0;
+            max-width: 600px;
+            line-height: 1.5;
+        }
+
+        .section.end h2 {
+            margin-bottom: 50vh;
+        }
+
+        .loading {
+            position: fixed;
+            width: 100vw;
+            height: 100vh;
+            top: 0;
+            left: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-medium);
+            background: var(--color-background);
+            z-index: 1000;
+            color: var(--color-accent);
+        }
+
+        /* --- NAV BAR STYLES --- */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 2rem 10vmin;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            pointer-events: none;
+            /* Let clicks pass through empty areas */
+            transition: padding 0.3s ease;
+        }
+
+        .nav-logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--color-accent);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-decoration: none;
+            pointer-events: auto;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            pointer-events: auto;
+            background: rgba(35, 61, 76, 0.4);
+            /* Semi-transparent background for readability */
+            padding: 0.5rem 1.5rem;
+            border-radius: 2rem;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(253, 128, 46, 0.2);
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--color-text-light);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            font-weight: 700;
+            opacity: 0.8;
+        }
+
+        .nav-links a:hover {
+            color: var(--color-accent);
+            opacity: 1;
+            transform: translateY(-2px);
+        }
+
+        /* Mobile Nav adjustments */
+        @media only screen and (max-width: 600px) {
+            nav {
+                padding: 1.5rem;
+            }
+
+            .nav-links {
+                display: none;
+                /* Simplify for mobile for now */
+            }
+        }
+
+        /* --- CLOUDS --- */
+        .cloud-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            /* Behind content but above background */
+            overflow: hidden;
+        }
+
+        .cloud {
+            position: absolute;
+            background-image: url("https://assets.codepen.io/557388/clouds.png");
+            background-size: contain;
+            background-repeat: no-repeat;
+            opacity: 0.3;
+        }
+
+        .cloud.c1 {
+            top: 10%;
+            left: 10%;
+            width: 300px;
+            height: 150px;
+            opacity: 0.2;
+        }
+
+        .cloud.c2 {
+            top: 30%;
+            right: -5%;
+            width: 500px;
+            height: 250px;
+            opacity: 0.4;
+        }
+
+        .cloud.c3 {
+            bottom: 20%;
+            left: -10%;
+            width: 600px;
+            height: 300px;
+            opacity: 0.3;
+        }
+
+        .cloud.c4 {
+            top: 60%;
+            right: 20%;
+            width: 250px;
+            height: 120px;
+            opacity: 0.15;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+    <nav>
+        <a href="#intro" class="nav-logo">Aero</a>
+        <div class="nav-links">
+            <a href="#intro">Start</a>
+            <a href="#physics">Physics</a>
+            <a href="#specs">Blueprint</a>
+            <a href="#end">Fin</a>
+        </div>
+    </nav>
+
+    <div class="content">
+        <div class="loading" id="loader">Loading Experience... 0%</div>
+
+        <!-- Interactive Clouds -->
+        <div class="cloud-layer">
+            <div class="cloud c1" data-speed="0.02"></div>
+            <div class="cloud c2" data-speed="0.05"></div>
+            <div class="cloud c3" data-speed="0.03"></div>
+            <div class="cloud c4" data-speed="0.01"></div>
+        </div>
+
+        <div class="trigger"></div>
+
+        <div class="section" id="intro">
+            <h1>Airplanes.</h1>
+            <h3>The beginners guide.</h3>
+            <p style="margin-top: 1rem; color: #aaa;">You've probably forgotten what these are.</p>
+            <div class="scroll-cta">Scroll to Fly</div>
+        </div>
+
+        <div class="section right">
+            <h2>They're kinda like buses...</h2>
+        </div>
+
+        <div class="ground-container" id="physics">
+            <div class="parallax ground"></div>
+            <div class="section right">
+                <h2>..except they leave the ground.</h2>
+                <p style="color: white;">Saaay what!?.</p>
+            </div>
+
+            <div class="section">
+                <h2>They fly through the sky.</h2>
+                <p style="color: white;">For realsies!</p>
+            </div>
+
+            <div class="section right">
+                <h2>Defying all known physical laws.</h2>
+                <p style="color: white;">It's actual magic!</p>
+            </div>
+            <div class="parallax clouds"></div>
+        </div>
+
+        <div class="blueprint" id="specs">
+            <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <line id="line-length" x1="10" y1="80" x2="90" y2="80" stroke-width="0.5"
+                    vector-effect="non-scaling-stroke"></line>
+                <path id="line-wingspan" d="M10 50, L40 35, M60 35 L90 50" stroke-width="0.5" fill="none"
+                    vector-effect="non-scaling-stroke"></path>
+                <circle id="circle-phalange" cx="60" cy="60" r="5" fill="transparent" stroke-width="0.5"
+                    vector-effect="non-scaling-stroke"></circle>
+            </svg>
+
+            <div class="section dark">
+                <h2>The facts and figures.</h2>
+                <p>Lets get into the nitty gritty...</p>
+            </div>
+            <div class="section dark length">
+                <h2>Length.</h2>
+                <p>Long.</p>
+            </div>
+            <div class="section dark wingspan">
+                <h2>Wing Span.</h2>
+                <p>I dunno, longer than a cat probably.</p>
+            </div>
+            <div class="section dark phalange">
+                <h2>Left Phalange</h2>
+                <p>Missing</p>
+            </div>
+            <div class="section dark">
+                <h2>Engines</h2>
+                <p>Turbine funtime</p>
+            </div>
+        </div>
+
+        <div class="sunset" id="end">
+            <div class="section"></div>
+            <div class="section end">
+                <h2>Fin.</h2>
+                <ul class="credits">
+                    <li>3D Logic adapted from <a href="#" target="_blank">CodePen</a></li>
+                    <li>Colors: #FD802E & #233D4C</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- SETUP COLORS ---
+        const COLORS = {
+            background: 0x233D4C,
+            accent: 0xFD802E,
+            light: 0xffffff,
+            specular: 0x555555
+        };
+
+        // console.clear(); // Removed to allow debugging
+
+        // --- SCENE CLASS ---
+        class Scene {
+            constructor(model) {
+                this.views = [
+                    { bottom: 0, height: 1 },
+                    { bottom: 0, height: 0 }
+                ];
+
+                this.renderer = new THREE.WebGLRenderer({
+                    antialias: true,
+                    alpha: true
+                });
+
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.shadowMap.enabled = true;
+                this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                this.renderer.setPixelRatio(window.devicePixelRatio);
+
+                document.body.appendChild(this.renderer.domElement);
+
+                // Scene Setup
+                this.scene = new THREE.Scene();
+
+                for (var ii = 0; ii < this.views.length; ++ii) {
+                    var view = this.views[ii];
+                    var camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 2000);
+                    camera.position.fromArray([0, 0, 180]);
+                    camera.layers.disableAll();
+                    camera.layers.enable(ii);
+                    view.camera = camera;
+                    camera.lookAt(new THREE.Vector3(0, 5, 0));
+                }
+
+                // Lighting
+                this.light = new THREE.PointLight(0xffffff, 0.75);
+                this.light.position.z = 150;
+                this.light.position.x = 70;
+                this.light.position.y = -20;
+                this.scene.add(this.light);
+
+                this.softLight = new THREE.AmbientLight(0xffffff, 1.5);
+                this.scene.add(this.softLight);
+
+                // Group Setup
+                this.onResize();
+                window.addEventListener('resize', this.onResize, false);
+
+                // Create Wireframe for the 2nd view
+                var edges = new THREE.EdgesGeometry(model.children[0].geometry);
+                let line = new THREE.LineSegments(edges);
+                line.material = new THREE.LineBasicMaterial({ color: COLORS.accent, transparent: true, opacity: 0.5 });
+                line.material.depthTest = false;
+                line.position.x = 0.5;
+                line.position.z = -1;
+                line.position.y = 0.2;
+
+                this.modelGroup = new THREE.Group();
+
+                model.layers.set(0);
+                line.layers.set(1);
+
+                this.modelGroup.add(model);
+                this.modelGroup.add(line);
+                this.scene.add(this.modelGroup);
+            }
+
+            render = () => {
+                for (var ii = 0; ii < this.views.length; ++ii) {
+                    var view = this.views[ii];
+                    var camera = view.camera;
+
+                    var bottom = Math.floor(this.h * view.bottom);
+                    var height = Math.floor(this.h * view.height);
+
+                    this.renderer.setViewport(0, 0, this.w, this.h);
+                    this.renderer.setScissor(0, bottom, this.w, height);
+                    this.renderer.setScissorTest(true);
+
+                    camera.aspect = this.w / this.h;
+                    this.renderer.render(this.scene, camera);
+                }
+            }
+
+            onResize = () => {
+                this.w = window.innerWidth;
+                this.h = window.innerHeight;
+
+                for (var ii = 0; ii < this.views.length; ++ii) {
+                    var view = this.views[ii];
+                    var camera = view.camera;
+                    camera.aspect = this.w / this.h;
+                    let camZ = (window.innerWidth - (this.w * 1)) / 3;
+                    camera.position.z = camZ < 180 ? 180 : camZ;
+                    camera.updateProjectionMatrix();
+                }
+
+                this.renderer.setSize(this.w, this.h);
+                this.render();
+            }
+        }
+
+        // --- ANIMATION & SVG HELPERS ---
+
+        // Helper to replace DrawSVGPlugin
+        function animateStroke(selector, triggerElement, start, end, reverse = false) {
+            const el = document.querySelector(selector);
+            if (!el) return;
+
+            const length = el.getTotalLength ? el.getTotalLength() : 1000; // Fallback
+
+            // Reset CSS
+            el.style.strokeDasharray = length;
+            el.style.strokeDashoffset = reverse ? 0 : length;
+            el.style.opacity = 1;
+
+            gsap.to(el, {
+                strokeDashoffset: reverse ? length : 0,
+                ease: "none",
+                scrollTrigger: {
+                    trigger: triggerElement,
+                    scrub: true,
+                    start: start,
+                    end: end
+                }
+            });
+        }
+
+        function loadModel() {
+            gsap.registerPlugin(ScrollTrigger);
+            gsap.registerPlugin(ScrollToPlugin);
+
+            var object;
+            const loaderElement = document.getElementById('loader');
+
+            // Timeout fallback
+            const loadTimeout = setTimeout(() => {
+                if (!object) {
+                    console.warn("Model loading timed out. Using fallback.");
+                    useFallbackModel();
+                }
+            }, 15000); // 15 second timeout
+
+            function onModelLoaded() {
+                clearTimeout(loadTimeout); // Clear timeout on success
+
+                // Optimization: Create material ONCE
+                const startMat = new THREE.MeshPhongMaterial({
+                    color: COLORS.accent,
+                    specular: COLORS.specular,
+                    shininess: 30,
+                    flatShading: true
+                });
+
+                object.traverse(function (child) {
+                    if (child.isMesh) {
+                        child.material = startMat;
+                    }
+                });
+
+                setupAnimation(object);
+            }
+
+            function useFallbackModel() {
+                const geometry = new THREE.BoxGeometry(10, 10, 30);
+                const material = new THREE.MeshBasicMaterial({ color: COLORS.accent });
+                object = new THREE.Mesh(geometry, material);
+                onModelLoaded();
+            }
+
+            var manager = new THREE.LoadingManager(onModelLoaded);
+            var loader = new THREE.OBJLoader(manager);
+
+            loader.load(
+                'https://assets.codepen.io/557388/1405+Plane_1.obj',
+                function (obj) {
+                    object = obj;
+                },
+                function (xhr) {
+                    // Progress callback
+                    if (xhr.lengthComputable) {
+                        const percentComplete = Math.round((xhr.loaded / xhr.total) * 100);
+                        if (loaderElement) loaderElement.innerText = `Loading Experience... ${percentComplete}%`;
+                    }
+                },
+                function (error) {
+                    console.error("Error loading model", error);
+                    useFallbackModel();
+                }
+            );
+        }
+
+        function setupAnimation(model) {
+            let scene = new Scene(model);
+            let plane = scene.modelGroup;
+
+            gsap.fromTo('canvas', { x: "50%", autoAlpha: 0 }, { duration: 1, x: "0%", autoAlpha: 1 });
+            gsap.to('.loading', { autoAlpha: 0 });
+            gsap.to('.scroll-cta', { opacity: 1 });
+            gsap.set('svg', { autoAlpha: 1 });
+
+            let tau = Math.PI * 2;
+
+            // Set initial rotation to be slightly angled (not just flat -90deg) for better 3D effect
+            gsap.set(plane.rotation, { y: tau * -.20 });
+            gsap.set(plane.position, { x: 80, y: -32, z: -60 });
+
+            scene.render();
+
+            var sectionDuration = 1;
+
+            // Viewport Scissor Animation
+            gsap.fromTo(scene.views[1],
+                { height: 1, bottom: 0 },
+                {
+                    height: 0, bottom: 1,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: ".blueprint",
+                        scrub: true,
+                        start: "bottom bottom",
+                        end: "bottom top"
+                    }
+                });
+
+            gsap.fromTo(scene.views[1],
+                { height: 0, bottom: 0 },
+                {
+                    height: 1, bottom: 0,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: ".blueprint",
+                        scrub: true,
+                        start: "top bottom",
+                        end: "top top"
+                    }
+                });
+
+            // Ground Parallax
+            gsap.to('.ground', {
+                y: "30%",
+                scrollTrigger: {
+                    trigger: ".ground-container",
+                    scrub: true,
+                    start: "top bottom",
+                    end: "bottom top"
+                }
+            });
+
+            gsap.from('.clouds', {
+                y: "25%",
+                scrollTrigger: {
+                    trigger: ".ground-container",
+                    scrub: true,
+                    start: "top bottom",
+                    end: "bottom top"
+                }
+            });
+
+            // SVG Animations
+            animateStroke('#line-length', ".length", "top bottom", "top top");
+            animateStroke('#line-wingspan', ".wingspan", "top 25%", "bottom 50%");
+            animateStroke('#circle-phalange', ".phalange", "top 50%", "bottom 100%");
+
+            gsap.to(['#line-length', '#line-wingspan', '#circle-phalange'], {
+                opacity: 0,
+                scrollTrigger: {
+                    trigger: ".blueprint",
+                    start: "bottom center",
+                    scrub: true
+                }
+            });
+
+            // Main Timeline
+            let tl = new gsap.timeline({
+                onUpdate: scene.render,
+                scrollTrigger: {
+                    trigger: ".content",
+                    scrub: true,
+                    start: "top top",
+                    end: "bottom bottom"
+                },
+                defaults: { duration: sectionDuration, ease: 'power2.inOut' }
+            });
+
+            let delay = 0;
+
+            // --- START PAGE ANIMATION ---
+            tl.to('.scroll-cta', { duration: 0.25, opacity: 0 }, delay);
+            tl.to(plane.position, { x: -10, ease: 'power1.in' }, delay);
+
+            // Added Rotation here: Plane rotates 180 degrees as you scroll down the first section
+            tl.to(plane.rotation, { y: tau * 0.25, ease: 'power1.in' }, delay);
+
+            delay += sectionDuration;
+
+            // Next section
+            tl.to(plane.rotation, { x: tau * .25, y: 0, z: -tau * 0.05, ease: 'power1.inOut' }, delay);
+            tl.to(plane.position, { x: -40, y: 0, z: -60, ease: 'power1.inOut' }, delay);
+
+            delay += sectionDuration;
+
+            tl.to(plane.rotation, { x: tau * .25, y: 0, z: tau * 0.05, ease: 'power3.inOut' }, delay);
+            tl.to(plane.position, { x: 40, y: 0, z: -60, ease: 'power2.inOut' }, delay);
+
+            delay += sectionDuration;
+
+            tl.to(plane.rotation, { x: tau * .2, y: 0, z: -tau * 0.1, ease: 'power3.inOut' }, delay);
+            tl.to(plane.position, { x: -40, y: 0, z: -30, ease: 'power2.inOut' }, delay);
+
+            delay += sectionDuration;
+
+            tl.to(plane.rotation, { x: 0, z: 0, y: tau * .25 }, delay);
+            tl.to(plane.position, { x: 0, y: -10, z: 50 }, delay);
+
+            delay += sectionDuration;
+            delay += sectionDuration;
+
+            tl.to(plane.rotation, { x: tau * 0.25, y: tau * .5, z: 0, ease: 'power4.inOut' }, delay);
+            tl.to(plane.position, { z: 30, ease: 'power4.inOut' }, delay);
+
+            delay += sectionDuration;
+
+            tl.to(plane.rotation, { x: tau * 0.25, y: tau * .5, z: 0, ease: 'power4.inOut' }, delay);
+            tl.to(plane.position, { z: 60, x: 30, ease: 'power4.inOut' }, delay);
+
+            delay += sectionDuration;
+
+            tl.to(plane.rotation, { x: tau * 0.35, y: tau * .75, z: tau * 0.6, ease: 'power4.inOut' }, delay);
+            tl.to(plane.position, { z: 100, x: 20, y: 0, ease: 'power4.inOut' }, delay);
+
+            delay += sectionDuration;
+
+            tl.to(plane.rotation, { x: tau * 0.15, y: tau * .85, z: -tau * 0, ease: 'power1.in' }, delay);
+            tl.to(plane.position, { z: -150, x: 0, y: 0, ease: 'power1.inOut' }, delay);
+
+            delay += sectionDuration;
+
+            tl.to(plane.rotation, { duration: sectionDuration, x: -tau * 0.05, y: tau, z: -tau * 0.1, ease: 'none' }, delay);
+            tl.to(plane.position, { duration: sectionDuration, x: 0, y: 30, z: 320, ease: 'power1.in' }, delay);
+
+            tl.to(scene.light.position, { duration: sectionDuration, x: 0, y: 0, z: 0 }, delay);
+        }
+
+        // Smooth scroll handling for nav links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                gsap.to(window, { duration: 1, scrollTo: targetId, ease: "power2.inOut" });
+            });
+        });
+
+        // --- CONTINUOUS CLOUDS & BG PARALLAX ---
+        function initAnimations() {
+            // 1. Continuous Clouds
+            const clouds = document.querySelectorAll('.cloud');
+            const windowWidth = window.innerWidth;
+
+            clouds.forEach((cloud, i) => {
+                const speed = parseFloat(cloud.getAttribute('data-speed')) || 0.02;
+                // Randomize initial position
+                gsap.set(cloud, { x: Math.random() * windowWidth });
+
+                // Loop
+                gsap.to(cloud, {
+                    x: windowWidth + 200, // Move off screen right
+                    duration: 50 / (speed * 10), // Duration based on speed
+                    ease: "none",
+                    repeat: -1,
+                    modifiers: {
+                        x: gsap.utils.unitize(x => parseFloat(x) % (windowWidth + 500) - 250) // Wrap logic
+                    }
+                });
+            });
+
+            // 2. Background Parallax (Blueprint Section)
+            const blueprint = document.querySelector('.blueprint');
+
+            window.addEventListener('mousemove', (e) => {
+                const mouseX = (e.clientX / window.innerWidth) - 0.5;
+                const mouseY = (e.clientY / window.innerHeight) - 0.5;
+
+                // Move Blueprint Background (Grid)
+                if (blueprint) {
+                    const x = mouseX * 50;
+                    const y = mouseY * 50;
+                    // Construct background-position string for the 4 gradient layers
+                    // Original: -2px -2px (for 100px grid), -1px -1px (for 20px grid)
+                    const bgPos = `${x - 2}px ${y - 2}px, ${x - 2}px ${y - 2}px, ${(x * 0.5) - 1}px ${(y * 0.5) - 1}px, ${(x * 0.5) - 1}px ${(y * 0.5) - 1}px`;
+
+                    gsap.to(blueprint, {
+                        backgroundPosition: bgPos,
+                        duration: 1,
+                        ease: "power2.out"
+                    });
+                }
+            });
+        }
+
+        initAnimations();
+        loadModel();
+    </script>
+</body>
+
+</html>
